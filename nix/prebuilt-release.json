@@ -1,0 +1,21 @@
+{
+  "version": "0.1.2",
+  "assets": {
+    "aarch64-darwin": {
+      "filename": "markdown-formatter_0.1.2_darwin_arm64.tar.gz",
+      "sha256": "549f34f7c3911dde250956b4f687bb0c92f792870ed3f414265b846015364778"
+    },
+    "x86_64-darwin": {
+      "filename": "markdown-formatter_0.1.2_darwin_amd64.tar.gz",
+      "sha256": "b8262c48227f33df3e24be48dabe6ab3252eeeb5afdb73829d9fb5666913a948"
+    },
+    "x86_64-linux": {
+      "filename": "markdown-formatter_0.1.2_linux_amd64.tar.gz",
+      "sha256": "58218e1e109d98c4893892e7d6264f8e40f9cb804e3947d658b4cfceda018665"
+    },
+    "aarch64-linux": {
+      "filename": "markdown-formatter_0.1.2_linux_arm64.tar.gz",
+      "sha256": "9b6dd104e0cbadd6619e23c9b034fe946eae51126ca5b4154c57914b95bdc90e"
+    }
+  }
+}

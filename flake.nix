@@ -85,6 +85,8 @@
               "dev";
           commit = if (builtins.hasAttr "rev" self) then builtins.substring 0 7 self.rev else "unknown";
           markdownFormatter = "${self'.packages.default}/bin/mdfmt";
+          prebuiltRelease = builtins.fromJSON (builtins.readFile ./nix/prebuilt-release.json);
+          prebuiltAsset = prebuiltRelease.assets.${pkgs.stdenv.hostPlatform.system};
           rumdlConfig = pkgs.writeText "rumdl.toml" ''
             disable = ["MD041"]
 
@@ -137,6 +139,30 @@
               "-X github.com/i9wa4/markdown-formatter/internal/version.Version=${version}"
               "-X github.com/i9wa4/markdown-formatter/internal/version.Commit=${commit}"
             ];
+          };
+
+          packages.prebuilt = pkgs.stdenvNoCC.mkDerivation {
+            pname = "markdown-formatter-prebuilt";
+            inherit (prebuiltRelease) version;
+            src = pkgs.fetchurl {
+              url = "https://github.com/i9wa4/markdown-formatter/releases/download/v${prebuiltRelease.version}/${prebuiltAsset.filename}";
+              inherit (prebuiltAsset) sha256;
+            };
+            unpackPhase = ''
+              runHook preUnpack
+              mkdir source
+              cd source
+              tar -xzf "$src"
+              runHook postUnpack
+            '';
+            dontConfigure = true;
+            dontBuild = true;
+            installPhase = ''
+              runHook preInstall
+              install -Dm755 markdown-formatter "$out/bin/markdown-formatter"
+              ln -s markdown-formatter "$out/bin/mdfmt"
+              runHook postInstall
+            '';
           };
 
           checks.build = self'.packages.default;
@@ -285,5 +311,9 @@
             };
           };
         };
+
+      flake.overlays.default = final: _prev: {
+        markdown-formatter-prebuilt = self.packages.${final.stdenv.hostPlatform.system}.prebuilt;
+      };
     };
 }
