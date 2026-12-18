@@ -6,9 +6,6 @@ on:
       - "v[0-9]*"
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 defaults:
   run:
     shell: bash
@@ -17,6 +14,8 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -42,3 +41,136 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: nix develop .#cd --command goreleaser release --clean
+
+  update-prebuilt-hashes:
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download release checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          gh release download "$RELEASE_TAG" --pattern checksums.txt --dir "$RUNNER_TEMP"
+          python3 scripts/update-prebuilt-release.py "$RELEASE_TAG" "$RUNNER_TEMP/checksums.txt" nix/prebuilt-release.json
+
+      - name: Open draft hash update PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- nix/prebuilt-release.json; then
+            echo "Prebuilt release pins are current."
+            exit 0
+          fi
+          branch="automation/prebuilt-${RELEASE_TAG}"
+          expected_ref="refs/heads/${branch}"
+          base_sha=$(git rev-parse HEAD)
+          if git ls-remote --exit-code --heads origin "$branch" > "$RUNNER_TEMP/prebuilt-ref.txt"; then
+            if [ "$(wc -l < "$RUNNER_TEMP/prebuilt-ref.txt")" -ne 1 ]; then
+              echo "Update branch lookup returned multiple refs; manual review required."
+              exit 1
+            fi
+            read -r remote_sha remote_ref < "$RUNNER_TEMP/prebuilt-ref.txt"
+            if [ "$remote_ref" != "$expected_ref" ]; then
+              echo "Update branch lookup returned a different ref; manual review required."
+              exit 1
+            fi
+            if [ "$remote_sha" = "$base_sha" ]; then
+              needs_commit=1
+            else
+              git fetch --no-tags origin "$branch"
+              if [ "$(git rev-parse FETCH_HEAD)" != "$remote_sha" ]; then
+                echo "Update branch changed while fetching; manual review required."
+                exit 1
+              fi
+              if ! git merge-base --is-ancestor "$base_sha" FETCH_HEAD; then
+                echo "Existing update branch does not descend from current main; manual review required."
+                exit 1
+              fi
+              git diff --name-only "$base_sha" FETCH_HEAD > "$RUNNER_TEMP/prebuilt-changed-paths.txt"
+              if [ "$(cat "$RUNNER_TEMP/prebuilt-changed-paths.txt")" != 'nix/prebuilt-release.json' ]; then
+                echo "Existing update branch changes files outside the release pins; manual review required."
+                exit 1
+              fi
+              git show FETCH_HEAD:nix/prebuilt-release.json > "$RUNNER_TEMP/prebuilt-remote.json"
+              if ! cmp -s nix/prebuilt-release.json "$RUNNER_TEMP/prebuilt-remote.json"; then
+                echo "Existing update branch pins differ from this release; manual review required."
+                exit 1
+              fi
+              needs_commit=0
+            fi
+          else
+            lookup_status=$?
+            if [ "$lookup_status" -ne 2 ]; then
+              echo "Could not determine whether the update branch exists (git exit ${lookup_status})."
+              exit "$lookup_status"
+            fi
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/git/refs" \
+              -f "ref=refs/heads/${branch}" -f "sha=${base_sha}" > /dev/null
+            needs_commit=1
+          fi
+          if [ "$needs_commit" -eq 1 ]; then
+            git switch -c "$branch"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add nix/prebuilt-release.json
+            git commit -m "chore(nix): pin prebuilt ${RELEASE_TAG} assets"
+            gh auth setup-git
+            git push --set-upstream origin "$branch"
+            validated_sha=$(git rev-parse HEAD)
+          else
+            validated_sha=$remote_sha
+          fi
+          git ls-remote --exit-code --heads origin "$branch" > "$RUNNER_TEMP/prebuilt-current-ref.txt"
+          if [ "$(wc -l < "$RUNNER_TEMP/prebuilt-current-ref.txt")" -ne 1 ]; then
+            echo "Update branch recheck returned multiple refs; manual review required."
+            exit 1
+          fi
+          read -r current_sha current_ref < "$RUNNER_TEMP/prebuilt-current-ref.txt"
+          if [ "$current_ref" != "$expected_ref" ] || [ "$current_sha" != "$validated_sha" ]; then
+            echo "Update branch changed after validation; manual review required."
+            exit 1
+          fi
+          pr_state=$(gh pr list --state open --head "$branch" \
+            --json number,isDraft,baseRefName,headRefName,headRefOid,isCrossRepository,headRepositoryOwner,headRepository |
+            jq -er --arg branch "$branch" --arg sha "$validated_sha" \
+              --arg owner "$GITHUB_REPOSITORY_OWNER" --arg repo "${GITHUB_REPOSITORY#*/}" '
+              if length == 0 then "none"
+              elif length == 1 and .[0].headRefName == $branch and
+                   .[0].baseRefName == "main" and .[0].isDraft and
+                   .[0].headRefOid == $sha and .[0].isCrossRepository == false and
+                   .[0].headRepositoryOwner.login == $owner and
+                   .[0].headRepository.name == $repo then
+                "draft:" + (.[0].number | tostring)
+              else error("Existing open PR is not the expected Draft against main") end
+            ')
+          if [ "$pr_state" != none ]; then
+            echo "Draft update PR already exists: ${pr_state#draft:}"
+            exit 0
+          fi
+          printf '%s\n' \
+            "Pin the published ${RELEASE_TAG} GoReleaser archives for the prebuilt Nix package." \
+            '' \
+            'Review the four checksums against the release assets before merging.' \
+            > "$RUNNER_TEMP/prebuilt-pr-body.md"
+          if ! gh pr create --draft --base main --head "$branch" \
+            --title "chore(nix): update prebuilt release pins to ${RELEASE_TAG}" \
+            --body-file "$RUNNER_TEMP/prebuilt-pr-body.md"; then
+            echo "Could not open the Draft PR for branch ${branch}. A maintainer can open it, or rerun this job after Actions PR creation is enabled." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
