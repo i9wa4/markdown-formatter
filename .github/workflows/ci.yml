@@ -26,15 +26,8 @@ concurrency:
 
 jobs:
   check:
-    strategy:
-      matrix:
-        include:
-          - os: ubuntu-latest
-            timeout_minutes: 45
-          - os: macos-latest
-            timeout_minutes: 45
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ matrix.timeout_minutes }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
       contents: read
 

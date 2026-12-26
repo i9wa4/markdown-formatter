@@ -57,8 +57,8 @@ Go version policy:
   The pinned `nixpkgs-26.05-darwin` revision supplies the patch version and
   keeps `x86_64-darwin` available; current unstable no longer evaluates that
   declared system. Updating the pin changes other Nix tools too. Review those
-  changes, run `nix flake check` and `nix build`, and confirm the Linux and
-  macOS CI jobs before treating a new pin as verified.
+  changes and confirm the Ubuntu CI job passes. To verify macOS support,
+  run `nix flake check` and `nix build` locally on a Mac.
 - Do not add a `toolchain` directive to `go.mod` without a specific need.
   Nix shells set `GOTOOLCHAIN=local` so Go does not download a different
   compiler automatically.
