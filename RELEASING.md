@@ -1,6 +1,6 @@
 # Releasing
 
-## 1. Release Model
+## 1. Release model
 
 Releases are published by `.github/workflows/release.yml`. The workflow can run
 from a matching tag or from `workflow_dispatch`, and it invokes GoReleaser
@@ -9,13 +9,19 @@ through the Nix `cd` development shell.
 Prefer tag-based releases. Use the manual workflow only when the intended
 release ref and GoReleaser inputs are clear.
 
-## 2. Pre-Release Checklist
+## 2. Pre-release checklist
 
-Start from the commit that should be released and verify the worktree is clean:
+After the reviewed changes land on `main`, start with a clean working tree.
 
 ```sh
-git status --short
+git switch main
+git pull --ff-only origin main
+git status --short --branch
+git log -1 --oneline
 ```
+
+Continue only if HEAD is the reviewed commit on origin/main, CI passed,
+and there are no local changes.
 
 Run the local checks:
 
@@ -32,33 +38,38 @@ nix develop .#cd --command goreleaser check
 For docs changes, dogfood the built formatter before the final checks:
 
 ```sh
-./result/bin/mdfmt --write README.md CONTRIBUTING.md AGENTS.md CLAUDE.md RELEASING.md
+./result/bin/mdfmt --write README.md CONTRIBUTING.md AGENTS.md RELEASING.md
 ```
 
 Confirm `README.md`, `CONTRIBUTING.md`, and this file contain no machine-local
 absolute paths.
 
-## 3. Tag Release
+## 3. Tag release
 
-Create an annotated semantic version tag from the checked commit:
+Check for local changes after the checks.
 
 ```sh
-git tag -a vX.Y.Z -m "vX.Y.Z"
-git push origin main
-git push origin vX.Y.Z
+git status --short
 ```
 
-Tags matching `v[0-9]*` start the release workflow. Do not push the tag until
-the pre-release checklist passes.
+If the output is empty, replace `vX.Y.Z` with the requested version.
+Push only if tag creation succeeds.
 
-## 4. Manual Release
+```sh
+git tag vX.Y.Z
+git push --no-follow-tags origin refs/tags/vX.Y.Z
+```
 
-The release workflow also supports `workflow_dispatch`. Use the Actions UI for
-manual runs when a rerun or controlled publication is needed. Prefer running it
-from the release tag ref so GoReleaser and version metadata match the intended
-release.
+If the push fails, check the remote tag and workflow run before retrying.
+Never move or delete a published tag.
 
-## 5. Version Metadata
+## 4. Manual release
+
+Select the existing release tag in the Actions UI. Branch runs skip release
+publication. For stable tags, check the draft PR that updates the prebuilt
+Nix hashes against the release checksums.
+
+## 5. Version metadata
 
 The Nix package version comes from the current ref when it is a semantic
 version tag. Otherwise it falls back to a development version based on the git
@@ -71,7 +82,7 @@ linker flags. The CLI exposes the result through:
 mdfmt version
 ```
 
-## 6. Expected Artifacts
+## 6. Expected artifacts
 
 GoReleaser follows `.goreleaser.yaml`. The current release archives build the
 configured `markdown-formatter` binary for darwin and linux on amd64 and arm64,

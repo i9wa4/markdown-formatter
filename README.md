@@ -42,7 +42,7 @@ In Vim, filter the current buffer through the formatter:
 :%!mdfmt
 ```
 
-## 3. Formatting
+## 3. formatting
 
 | Pass            | Behavior                                   |
 | --------------- | ------------------------------------------ |
@@ -67,5 +67,4 @@ nix flake check --print-build-logs
 nix build --print-build-logs
 ```
 
-See `CONTRIBUTING.md` and `RELEASING.md` for project workflow and release
-steps.
+See [Contributing](CONTRIBUTING.md) and [Releasing](RELEASING.md).
