@@ -1,6 +1,6 @@
 # Releasing
 
-## 1. Release Model
+## 1. Release model
 
 Releases are published by `.github/workflows/release.yml`. The workflow can run
 from a matching tag or from `workflow_dispatch`, and it invokes GoReleaser
@@ -9,7 +9,7 @@ through the Nix `cd` development shell.
 Prefer tag-based releases. Use the manual workflow only when the intended
 release ref and GoReleaser inputs are clear.
 
-## 2. Pre-Release Checklist
+## 2. Pre-release checklist
 
 Start from the commit that should be released and verify the worktree is clean:
 
@@ -38,7 +38,7 @@ For docs changes, dogfood the built formatter before the final checks:
 Confirm `README.md`, `CONTRIBUTING.md`, and this file contain no machine-local
 absolute paths.
 
-## 3. Tag Release
+## 3. Tag release
 
 Start from a clean checkout of the reviewed `main` commit after CI passes.
 Set `tag` to the requested version (`vX.Y.Z`). Push only that annotated tag.
@@ -60,13 +60,13 @@ Set `tag` to the requested version (`vX.Y.Z`). Push only that annotated tag.
 If the push fails, check the remote tag and workflow run before retrying.
 Never move or delete a published tag.
 
-## 4. Manual Release
+## 4. Manual release
 
 Select the existing release tag in the Actions UI. Branch runs skip release
 publication. For stable tags, check the draft PR that updates the prebuilt
 Nix hashes against the release checksums.
 
-## 5. Version Metadata
+## 5. Version metadata
 
 The Nix package version comes from the current ref when it is a semantic
 version tag. Otherwise it falls back to a development version based on the git
@@ -79,7 +79,7 @@ linker flags. The CLI exposes the result through:
 mdfmt version
 ```
 
-## 6. Expected Artifacts
+## 6. Expected artifacts
 
 GoReleaser follows `.goreleaser.yaml`. The current release archives build the
 configured `markdown-formatter` binary for darwin and linux on amd64 and arm64,

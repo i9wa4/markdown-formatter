@@ -1,14 +1,14 @@
-# Agent Instructions
+# AGENTS.md
 
-## 1. Project Scope
+Follow @CONTRIBUTING.md for setup and checks.
+
+## 1. Project scope
 
 This repository is a Go Markdown formatter project. Keep changes focused on
 `mdfmt`, its formatter package, Nix workflow, GitHub Actions, and concise
 repository documentation.
 
-Follow @CONTRIBUTING.md for the local development workflow.
-
-## 2. Development Rules
+## 2. Development rules
 
 - Prefer existing Go, Nix, and GitHub Actions patterns already in the repo.
 - Keep public docs and commit messages repo-relative; do not write
@@ -18,7 +18,7 @@ Follow @CONTRIBUTING.md for the local development workflow.
   change affects shared formatter behavior or workflow contracts.
 - Do not push without an explicit instruction.
 
-## 3. Formatter Rules
+## 3. Formatter rules
 
 `mdfmt` is the preferred user-facing CLI. Default formatting includes heading
 numbering, heading spacing normalization, and pipe table alignment. Use
@@ -28,7 +28,7 @@ formatting without renumbering headings.
 Document behavior changes in `docs/behavior-decisions.md` when they affect the
 formatter contract.
 
-## 4. Required Checks
+## 4. Required checks
 
 For docs or workflow changes, run at least:
 
@@ -44,4 +44,4 @@ nix flake check --print-build-logs
 nix build --print-build-logs
 ```
 
-Use @RELEASING.md only for an explicitly requested release.
+Follow @RELEASING.md only when the user explicitly requests a release.

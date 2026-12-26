@@ -1,6 +1,6 @@
 # Contributing
 
-## 1. Local Workflow
+## 1. Local workflow
 
 Use the Nix development shell for repository work:
 
@@ -26,7 +26,7 @@ Stage newly added files before running the full flake check. The pre-commit
 check surface is part of `nix flake check`, and staged files make the local
 result match the CI workflow more closely.
 
-## 2. Formatter Development
+## 2. Formatter development
 
 `mdfmt` is the preferred public CLI. The default formatter pipeline runs
 heading numbering, heading spacing normalization, and pipe table alignment.
@@ -43,7 +43,7 @@ Use `--no-heading-numbering` when checking spacing and table formatting without
 renumbering headings. Keep behavior decisions that affect Markdown output in
 `docs/behavior-decisions.md`.
 
-## 3. Nix And CI
+## 3. Nix and CI
 
 The flake owns the Go toolchain, formatter checks, release tooling, and CI
 entry points. The module's minimum supported Go version and the Nix build
@@ -82,7 +82,7 @@ It runs Nix checks, Nix build, Go vulnerability checks, and secret scanning.
 `AGENTS.md` is the source of truth for agent guidance, and `CLAUDE.md` points
 Claude-compatible tooling to it.
 
-## 4. Commit Expectations
+## 4. Commit expectations
 
 Use conventional commit messages such as `docs: update release guide` or
 `fix(formatter): preserve fenced code blocks`. Keep docs, behavior changes,
@@ -95,5 +95,5 @@ pull request text. Use repo-relative paths such as `README.md` and
 
 ## 5. Releases
 
-Release work is documented in `RELEASING.md`. Run the pre-release checklist
+See [Releasing](RELEASING.md). Run the pre-release checklist
 there before creating a release tag or using the manual release workflow.
