@@ -6,8 +6,7 @@ This repository is a Go Markdown formatter project. Keep changes focused on
 `mdfmt`, its formatter package, Nix workflow, GitHub Actions, and concise
 repository documentation.
 
-`CLAUDE.md` is a regular file whose body is exactly `@AGENTS.md`, so this file
-is the single source of truth for agent guidance.
+Follow @CONTRIBUTING.md for the local development workflow.
 
 ## 2. Development Rules
 
@@ -45,4 +44,4 @@ nix flake check --print-build-logs
 nix build --print-build-logs
 ```
 
-Use `RELEASING.md` for release-specific verification.
+Use @RELEASING.md only for an explicitly requested release.

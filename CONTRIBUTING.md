@@ -36,7 +36,7 @@ Useful local commands:
 ```sh
 go test ./...
 nix build --print-build-logs
-./result/bin/mdfmt --write README.md CONTRIBUTING.md AGENTS.md CLAUDE.md RELEASING.md
+./result/bin/mdfmt --write README.md CONTRIBUTING.md AGENTS.md RELEASING.md
 ```
 
 Use `--no-heading-numbering` when checking spacing and table formatting without

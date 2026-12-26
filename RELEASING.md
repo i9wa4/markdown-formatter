@@ -32,7 +32,7 @@ nix develop .#cd --command goreleaser check
 For docs changes, dogfood the built formatter before the final checks:
 
 ```sh
-./result/bin/mdfmt --write README.md CONTRIBUTING.md AGENTS.md CLAUDE.md RELEASING.md
+./result/bin/mdfmt --write README.md CONTRIBUTING.md AGENTS.md RELEASING.md
 ```
 
 Confirm `README.md`, `CONTRIBUTING.md`, and this file contain no machine-local
@@ -40,23 +40,31 @@ absolute paths.
 
 ## 3. Tag Release
 
-Create an annotated semantic version tag from the checked commit:
+Start from a clean checkout of the reviewed `main` commit after CI passes.
+Set `tag` to the requested version (`vX.Y.Z`). Push only that annotated tag.
 
 ```sh
-git tag -a vX.Y.Z -m "vX.Y.Z"
-git push origin main
-git push origin vX.Y.Z
+(
+  set -eu
+  tag=''
+  : "${tag:?Set tag to the requested version}"
+  test -z "$(git status --porcelain)"
+  git fetch --no-tags origin refs/heads/main
+  commit=$(git rev-parse HEAD)
+  test "$commit" = "$(git rev-parse FETCH_HEAD)"
+  git tag -a "$tag" -m "$tag" "$commit"
+  git push --no-follow-tags origin "refs/tags/$tag:refs/tags/$tag"
+)
 ```
 
-Tags matching `v[0-9]*` start the release workflow. Do not push the tag until
-the pre-release checklist passes.
+If the push fails, check the remote tag and workflow run before retrying.
+Never move or delete a published tag.
 
 ## 4. Manual Release
 
-The release workflow also supports `workflow_dispatch`. Use the Actions UI for
-manual runs when a rerun or controlled publication is needed. Prefer running it
-from the release tag ref so GoReleaser and version metadata match the intended
-release.
+Select the existing release tag in the Actions UI. Branch runs skip release
+publication. For stable tags, check the draft PR that updates the prebuilt
+Nix hashes against the release checksums.
 
 ## 5. Version Metadata
 
