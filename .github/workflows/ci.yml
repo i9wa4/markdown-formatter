@@ -71,6 +71,11 @@ jobs:
           extra_nix_config: |
             accept-flake-config = true
 
+      - name: Verify GitHub Actions lockfile provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: nix run 'github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575#gh-actions-lock' -- --verify
+
       - name: Cache Nix store
         uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:
