@@ -66,8 +66,8 @@ Never move or delete a published tag.
 ## 4. Manual release
 
 Select the existing release tag in the Actions UI. Branch runs skip release
-publication. For stable tags, check the draft PR that updates the prebuilt
-Nix hashes against the release checksums.
+publication. [nix-overlay](https://github.com/i9wa4/nix-overlay) checks for
+stable releases daily and updates the packaged binaries in its own PR.
 
 ## 5. Version metadata
 

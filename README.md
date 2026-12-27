@@ -9,6 +9,12 @@ numbers, heading spacing, and pipe tables.
 go install github.com/i9wa4/markdown-formatter/cmd/mdfmt@latest
 ```
 
+Run the packaged release with Nix:
+
+```sh
+nix run 'github:i9wa4/nix-overlay#markdown-formatter' -- version
+```
+
 From this repository:
 
 ```sh
