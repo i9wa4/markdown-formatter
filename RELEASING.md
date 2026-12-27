@@ -29,10 +29,10 @@ Run the local checks:
 nix fmt
 nix flake check --print-build-logs
 nix build --print-build-logs
-nix develop .#ci --command go test ./...
-nix develop .#ci --command govulncheck ./...
-nix develop .#ci --command gitleaks detect --verbose --redact
-nix develop .#cd --command goreleaser check
+nix develop '.#ci' --command go test ./...
+nix develop '.#ci' --command govulncheck ./...
+nix develop '.#ci' --command gitleaks detect --verbose --redact
+nix develop '.#cd' --command goreleaser check
 ```
 
 For docs changes, dogfood the built formatter before the final checks:

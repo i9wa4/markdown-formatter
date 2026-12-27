@@ -34,7 +34,7 @@ For docs or workflow changes, run at least:
 
 ```sh
 nix fmt
-nix develop .#ci --command go test ./...
+nix develop '.#ci' --command go test ./...
 ```
 
 For release, dependency, Nix, CI, or shared formatter behavior changes, add:

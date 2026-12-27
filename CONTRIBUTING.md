@@ -19,7 +19,7 @@ nix build --print-build-logs
 For a fast Go-only loop while editing formatter behavior, use:
 
 ```sh
-nix develop .#ci --command go test ./...
+nix develop '.#ci' --command go test ./...
 ```
 
 Stage newly added files before running the full flake check. The pre-commit
