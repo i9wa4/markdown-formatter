@@ -13,8 +13,7 @@
   };
 
   inputs = {
-    # Nixpkgs 26.05 is the last release supporting x86_64-darwin.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
     git-hooks = {
       url = "github:cachix/git-hooks.nix";
@@ -35,7 +34,6 @@
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [
         "aarch64-darwin"
-        "x86_64-darwin"
         "x86_64-linux"
         "aarch64-linux"
       ];
@@ -54,14 +52,9 @@
         }:
         let
           ghWorkflowFiles = "^\\.github/workflows/.*\\.(yml|yaml)$";
-          goToolchain = pkgs.go_1_27;
-          buildGoModuleWithToolchain = pkgs.buildGoModule.override { go = goToolchain; };
-          govulncheckWithToolchain = pkgs.govulncheck.override {
-            buildGoLatestModule = buildGoModuleWithToolchain;
-          };
           commonDevPackages = with pkgs; [
             gh
-            goToolchain
+            go
           ];
           goDevPackages = with pkgs; [
             gopls
@@ -71,7 +64,7 @@
           ciPackages = with pkgs; [
             gitleaks
             golangci-lint
-            govulncheckWithToolchain
+            govulncheck
           ];
           cdPackages = with pkgs; [
             goreleaser
@@ -124,7 +117,7 @@
           };
 
           # nix build
-          packages.default = buildGoModuleWithToolchain {
+          packages.default = pkgs.buildGoModule {
             pname = "markdown-formatter";
             inherit version;
             src = ./.;
@@ -304,7 +297,7 @@
               # Go
               govet = {
                 enable = true;
-                entry = "${pkgs.bash}/bin/bash -c 'test -n \"$NIX_BUILD_TOP\" || ${goToolchain}/bin/go vet ./...'";
+                entry = "${pkgs.bash}/bin/bash -c 'test -n \"$NIX_BUILD_TOP\" || ${pkgs.go}/bin/go vet ./...'";
                 pass_filenames = false;
                 types = [ "go" ];
               };

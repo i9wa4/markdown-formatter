@@ -38,25 +38,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Check Go toolchain minimum
-        run: |
-          set -euo pipefail
-          mod_go="$(awk '/^go / { print $2; exit }' go.mod | cut -d. -f1-2)"
-          nix_go="$(
-            sed -nE 's/^[[:space:]]*goToolchain = pkgs\.go_([0-9]+)_([0-9]+);[[:space:]]*$/\1.\2/p' flake.nix
-          )"
-          echo "go.mod: $mod_go"
-          echo "flake.nix: $nix_go"
-          [[ "$mod_go" =~ ^[0-9]+\.[0-9]+$ ]] || { echo "Failed to extract Go version from go.mod" >&2; exit 1; }
-          [[ "$nix_go" =~ ^[0-9]+\.[0-9]+$ ]] || { echo "Failed to extract Go version from flake.nix" >&2; exit 1; }
-          IFS=. read -r mod_major mod_minor <<< "$mod_go"
-          IFS=. read -r nix_major nix_minor <<< "$nix_go"
-          if (( 10#$nix_major < 10#$mod_major ||
-                (10#$nix_major == 10#$mod_major && 10#$nix_minor < 10#$mod_minor) )); then
-            echo "Nix Go toolchain $nix_go is below go.mod minimum $mod_go" >&2
-            exit 1
-          fi
-
       - name: Install Nix
         uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
         with:
@@ -73,6 +54,9 @@ jobs:
         uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
         with:
           primary-key: nix-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.nix', 'flake.lock') }}
+
+      - name: Test with the nixpkgs Go compiler
+        run: nix develop .#ci --command go test ./...
 
       - name: Run nix flake check
         run: nix flake check --print-build-logs

@@ -49,25 +49,14 @@ The flake owns the Go toolchain, formatter checks, release tooling, and CI
 entry points. The module's minimum supported Go version and the Nix build
 toolchain are separate policies.
 
-Go version policy:
+Nix builds, development shells, CI and releases use the default Go compiler
+from the locked nixpkgs-unstable revision. Update it with
+`nix flake update nixpkgs` and review the other package changes too.
+The `go` directive in `go.mod` sets the minimum supported version. Nix shells
+set `GOTOOLCHAIN=local` to prevent automatic compiler downloads.
 
-- Keep `go.mod` at the oldest supported major.minor (`go 1.27`). Raise it only
-  when intentionally ending support for that version.
-- Use `pkgs.go_1_27` for Nix builds, development shells, CI, and releases.
-  The pinned `nixpkgs-26.05-darwin` revision supplies the patch version and
-  keeps `x86_64-darwin` available; current unstable no longer evaluates that
-  declared system. Updating the pin changes other Nix tools too. Review those
-  changes and confirm the Ubuntu CI job passes. To verify macOS support,
-  run `nix flake check` and `nix build` locally on a Mac.
-- Do not add a `toolchain` directive to `go.mod` without a specific need.
-  Nix shells set `GOTOOLCHAIN=local` so Go does not download a different
-  compiler automatically.
-- Dependabot's Nix flake updates can propose newer `nixpkgs` lock revisions.
-  Review the Go patch version in each proposal; these updates can also change
-  other packages and are not Go-specific patch proposals.
-- Minor-version migrations require updating the Nix package reference and
-  reviewing the module minimum separately, then rerunning compatibility checks.
-  CI requires the Nix Go version to be at least the `go.mod` minimum.
+The flake supports Apple Silicon and both Linux architectures. Intel Mac
+users can install the release binary.
 
 Dependabot update policy:
 
