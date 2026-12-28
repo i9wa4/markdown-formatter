@@ -6,33 +6,55 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/i9wa4/markdown-formatter/internal/version"
 )
 
-func TestDispatchHelpVersionAndErrors(t *testing.T) {
-	tests := []struct {
-		name    string
-		args    []string
-		wantOut string
-		wantErr string
-	}{
-		{name: "help", args: []string{"help"}, wantOut: "Usage:"},
-		{name: "version", args: []string{"version"}, wantOut: "mdfmt"},
-	}
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
+func TestHelpAliases(t *testing.T) {
+	for _, alias := range []string{"help", "--help", "-h"} {
+		t.Run(alias, func(t *testing.T) {
 			var stdout, stderr bytes.Buffer
-			err := Run(tc.args, strings.NewReader(""), &stdout, &stderr)
-			if tc.wantErr != "" {
-				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
-					t.Fatalf("expected error containing %q, got %v", tc.wantErr, err)
-				}
-				return
-			}
-			if err != nil {
+			if err := Run([]string{alias}, strings.NewReader(""), &stdout, &stderr); err != nil {
 				t.Fatal(err)
 			}
-			if !strings.Contains(stdout.String(), tc.wantOut) {
-				t.Fatalf("stdout missing %q:\n%s", tc.wantOut, stdout.String())
+			for _, want := range []string{"Usage:", "  mdfmt version\n", "  mdfmt --version\n", "--write"} {
+				if !strings.Contains(stdout.String(), want) {
+					t.Fatalf("stdout missing %q:\n%s", want, stdout.String())
+				}
+			}
+			if stderr.Len() != 0 {
+				t.Fatalf("unexpected stderr: %q", stderr.String())
+			}
+		})
+	}
+}
+
+func TestVersionAliases(t *testing.T) {
+	tests := []struct {
+		name, version, commit, want string
+	}{
+		{name: "release", version: "v1.2.3", commit: "c53e35d", want: "mdfmt v1.2.3\n"},
+		{name: "known dev", version: "git-c53e35d", commit: "c53e35d", want: "mdfmt dev (c53e35d)\n"},
+		{name: "unknown dev", version: "dev", commit: "unknown", want: "mdfmt dev (unknown)\n"},
+	}
+	originalVersion, originalCommit := version.Version, version.Commit
+	t.Cleanup(func() {
+		version.Version, version.Commit = originalVersion, originalCommit
+	})
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			version.Version, version.Commit = tt.version, tt.commit
+			for _, alias := range []string{"version", "--version"} {
+				t.Run(alias, func(t *testing.T) {
+					var stdout, stderr bytes.Buffer
+					if err := Run([]string{alias}, strings.NewReader(""), &stdout, &stderr); err != nil {
+						t.Fatal(err)
+					}
+					if stdout.String() != tt.want || stderr.Len() != 0 {
+						t.Fatalf("stdout = %q, want %q with empty stderr; stderr = %q", stdout.String(), tt.want, stderr.String())
+					}
+				})
 			}
 		})
 	}
