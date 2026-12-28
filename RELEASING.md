@@ -80,7 +80,9 @@ The Nix source build also injects version and commit metadata. Both
 `mdfmt version` and `mdfmt --version` print one line. A release prints
 `mdfmt vX.Y.Z`. A Go install with tagged module metadata also reports the tag.
 A development build prints `mdfmt dev (<short-commit>)` when the build records
-a commit, or `mdfmt dev (unknown)` when no commit is available.
+a commit. A Go install with a canonical Git pseudo-version and a module
+checksum can also report its short commit. A build without revision metadata
+prints `mdfmt dev (unknown)`.
 
 ## 6. Expected artifacts
 
