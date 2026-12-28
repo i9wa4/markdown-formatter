@@ -75,12 +75,12 @@ The Nix package version comes from the current ref when it is a semantic
 version tag. Otherwise it falls back to a development version based on the git
 revision.
 
-GoReleaser injects version, commit, date, and tree-state metadata through
-linker flags. The CLI exposes the result through:
-
-```sh
-mdfmt version
-```
+GoReleaser injects the release tag and short commit through linker flags.
+The Nix source build also injects version and commit metadata. Both
+`mdfmt version` and `mdfmt --version` print one line. A release prints
+`mdfmt vX.Y.Z`. A Go install with tagged module metadata also reports the tag.
+A development build prints `mdfmt dev (<short-commit>)` when the build records
+a commit, or `mdfmt dev (unknown)` when no commit is available.
 
 ## 6. Expected artifacts
 
@@ -88,6 +88,9 @@ GoReleaser follows `.goreleaser.yaml`. The current release archives build the
 configured `markdown-formatter` binary for darwin and linux on amd64 and arm64,
 include `README.md` and `LICENSE`, and publish a checksums file.
 
-After the workflow succeeds, verify the GitHub Release contains the expected
-archives and checksums. Download one archive if needed and confirm the binary
-runs `version`.
+After the workflow succeeds, check that the tag resolves to the reviewed
+full commit SHA and confirm the commit signature. For an immutable release,
+verify its attestation with `gh release verify vX.Y.Z`. Compare each downloaded
+archive against `checksums.txt` and the GitHub asset digest. On each supported
+host, run `version` and `--version` from the corresponding archive binary and
+check that both print `mdfmt vX.Y.Z`.

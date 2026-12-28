@@ -21,7 +21,7 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		writeUsage(stdout)
 		return nil
 	case "version", "--version":
-		fmt.Fprintf(stdout, "mdfmt %s (%s)\n", version.Version, version.Commit)
+		fmt.Fprintln(stdout, version.Line())
 		return nil
 	case "format":
 		return runDocumentFormat(args[1:], stdin, stdout)
@@ -132,6 +132,7 @@ Usage:
   mdfmt [--shift N] [--no-heading-numbering] [--write] [FILE...]
   mdfmt help
   mdfmt version
+  mdfmt --version
 
 Examples:
   mdfmt < README.md
