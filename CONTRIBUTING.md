@@ -49,8 +49,8 @@ The flake owns the Go toolchain, formatter checks, release tooling, and CI
 entry points. The module's minimum supported Go version and the Nix build
 toolchain are separate policies.
 
-Nix builds, development shells, CI and releases use the default Go compiler
-from the locked nixpkgs-unstable revision. Update it with
+Nix builds, development shells, CI and releases use Go 1.27 from the locked
+nixpkgs-unstable revision. Patch updates come from that revision. Update it with
 `nix flake update nixpkgs` and review the other package changes too.
 The `go` directive in `go.mod` sets the minimum supported version. Nix shells
 set `GOTOOLCHAIN=local` to prevent automatic compiler downloads.
