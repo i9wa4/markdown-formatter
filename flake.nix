@@ -54,7 +54,7 @@
           ghWorkflowFiles = "^\\.github/workflows/.*\\.(yml|yaml)$";
           commonDevPackages = with pkgs; [
             gh
-            go
+            go_1_27
           ];
           goDevPackages = with pkgs; [
             gopls
@@ -115,7 +115,7 @@
           };
 
           # nix build
-          packages.default = pkgs.buildGoModule {
+          packages.default = pkgs.buildGo127Module {
             pname = "markdown-formatter";
             inherit version;
             src = ./.;
@@ -271,7 +271,7 @@
               # Go
               govet = {
                 enable = true;
-                entry = "${pkgs.bash}/bin/bash -c 'test -n \"$NIX_BUILD_TOP\" || ${pkgs.go}/bin/go vet ./...'";
+                entry = "${pkgs.bash}/bin/bash -c 'test -n \"$NIX_BUILD_TOP\" || ${pkgs.go_1_27}/bin/go vet ./...'";
                 pass_filenames = false;
                 types = [ "go" ];
               };

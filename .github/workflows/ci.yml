@@ -55,14 +55,16 @@ jobs:
         with:
           primary-key: nix-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/*.nix', 'flake.lock') }}
 
-      - name: Test with the nixpkgs Go compiler
-        run: nix develop .#ci --command go test ./...
+      - name: Test with Go 1.27
+        run: nix develop .#ci --command bash -e -c 'go version; go env GOTOOLCHAIN; go test ./...'
 
       - name: Run nix flake check
         run: nix flake check --print-build-logs
 
       - name: Run nix build
-        run: nix build --print-build-logs
+        run: |
+          nix build --print-build-logs
+          nix develop .#ci --command go version -m result/bin/mdfmt result/bin/markdown-formatter
 
   security:
     runs-on: ubuntu-latest
